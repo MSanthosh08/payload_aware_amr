@@ -1,0 +1,168 @@
+<sdf version='1.10'>
+  <world name='empty'>
+    <physics name='1ms' type='ignored'>
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+    <plugin name='gz::sim::systems::Physics' filename='gz-sim-physics-system'/>
+    <plugin name='gz::sim::systems::UserCommands' filename='gz-sim-user-commands-system'/>
+    <plugin name='gz::sim::systems::SceneBroadcaster' filename='gz-sim-scene-broadcaster-system'/>
+    <plugin name='gz::sim::systems::Contact' filename='gz-sim-contact-system'/>
+    <plugin name='gz::sim::systems::Sensors' filename='gz-sim-sensors-system'>
+    
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <gravity>0 0 -9.8000000000000007</gravity>
+    <magnetic_field>5.5644999999999998e-06 2.2875799999999999e-05 -4.2388400000000002e-05</magnetic_field>
+    <atmosphere type='adiabatic'/>
+    <scene>
+      <ambient>0.400000006 0.400000006 0.400000006 1</ambient>
+      <background>0.699999988 0.699999988 0.699999988 1</background>
+      <shadows>true</shadows>
+    </scene>
+    <model name='ground_plane'>
+      <static>true</static>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.800000012 0.800000012 0.800000012 1</ambient>
+            <diffuse>0.800000012 0.800000012 0.800000012 1</diffuse>
+            <specular>0.800000012 0.800000012 0.800000012 1</specular>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <pose>0 0 0 0 0 0</pose>
+      <self_collide>false</self_collide>
+    </model>
+    <include>
+      <uri>file:///home/s/gazebo_models/grey_wall</uri>
+      <name>grey_wall</name>
+      <pose>-0.23452121019363403 5.5726699829101562 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/s/gazebo_models/cafe_table</uri>
+      <name>cafe_table</name>
+      <pose>0.62736353546507573 -0.39681476188327491 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/s/gazebo_models/cafe_table</uri>
+      <name>cafe_table_0</name>
+      <pose>0.47886760948261387 2.4412031426982126 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/s/gazebo_models/cafe_table</uri>
+      <name>cafe_table_1</name>
+      <pose>-2.4894458592342223 2.4169604339549915 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/s/gazebo_models/cafe_table</uri>
+      <name>cafe_table_2</name>
+      <pose>-2.5293656388651842 -0.51520784089576444 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/s/gazebo_models/grey_wall</uri>
+      <name>grey_wall_0</name>
+      <pose>7.2643699645996094 9.5690040588378906 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/s/gazebo_models/grey_wall</uri>
+      <name>grey_wall_1</name>
+      <pose>9.7037544250488281 6.1697630882263184 -0.0055655613541603088 0.00010876410304086634 -0.0053296798474141297 -1.5911999947577775</pose>
+    </include>
+    <include>
+      <uri>file:///home/s/gazebo_models/grey_wall</uri>
+      <name>grey_wall_1_1</name>
+      <pose>-4.1658463260285199 1.9199968604739068 9.667160301429778e-12 0.00010876410304086634 -0.0053296798474141297 -1.5911999947577775</pose>
+    </include>
+    <include>
+      <uri>file:///home/s/gazebo_models/grey_wall</uri>
+      <name>grey_wall_1_2</name>
+      <pose>4.1163039639223076 6.0871811794255963 -0.0055655599571764469 0.00010876410304086634 -0.0053296798474141297 -1.5911999947577775</pose>
+    </include>
+    <include>
+      <uri>file:///home/s/gazebo_models/grey_wall</uri>
+      <name>grey_wall_2</name>
+      <pose>6.4187102317810059 -5.1258821487426758 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/s/gazebo_models/grey_wall</uri>
+      <name>grey_wall_1_3</name>
+      <pose>9.5782610843475915 -1.2816786798513313 -0.0055655599571764469 0.00010876410304086634 -0.0053296798474141297 -1.5911999947577775</pose>
+    </include>
+    <include>
+      <uri>file:///home/s/gazebo_models/grey_wall</uri>
+      <name>grey_wall_1_4</name>
+      <pose>-7.5701850319819499 -1.7595469944343627 -0.0055655599571764469 0.00010876410304086634 -0.0053296798474141297 -1.5911999947577775</pose>
+    </include>
+    <include>
+      <uri>file:///home/s/gazebo_models/grey_wall</uri>
+      <name>grey_wall_1_5</name>
+      <pose>2.4103796176255443 -6.2512084370159542 -0.0055655599571764469 0.00010876410304086634 -0.0053296798474141297 -1.5911999947577775</pose>
+    </include>
+    <include>
+      <uri>file:///home/s/gazebo_models/hinged_door</uri>
+      <name>hinged_door</name>
+      <pose>-4.2167054169587566 -2.9017333546241035 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/s/gazebo_models/bus_stop</uri>
+      <name>bus_stop</name>
+      <pose>-6.1261199321342783 2.9358838408431485 0 0 0 0</pose>
+    </include>
+    <light name='sun' type='directional'>
+      <pose>0 0 10 0 0 0</pose>
+      <cast_shadows>true</cast_shadows>
+      <intensity>1</intensity>
+      <direction>-0.5 0.10000000000000001 -0.90000000000000002</direction>
+      <diffuse>0.800000012 0.800000012 0.800000012 1</diffuse>
+      <specular>0.200000003 0.200000003 0.200000003 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <linear>0.01</linear>
+        <constant>0.90000000000000002</constant>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <spot>
+        <inner_angle>0</inner_angle>
+        <outer_angle>0</outer_angle>
+        <falloff>0</falloff>
+      </spot>
+    </light>
+  </world>
+</sdf>

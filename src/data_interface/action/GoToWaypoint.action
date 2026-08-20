@@ -1,0 +1,17 @@
+# Goal
+float32 goal_x
+float32 goal_y
+
+---
+# Result
+bool success
+string message
+
+---
+# Feedback
+float32 battery
+float32 current_x
+float32 current_y
+float32 remaining_distance
+float32 progress
+string status

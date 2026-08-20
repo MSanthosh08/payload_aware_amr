@@ -1,0 +1,18 @@
+payload_sensor:
+  ros__parameters:
+
+    # Known robot masses
+    robot_mass: 32.057665
+    platform_mass: 0.5
+
+    # Gravity
+    gravity: 9.81
+
+    # Exponential moving average filter
+    filter_alpha: 0.15
+
+    # Maximum payload that the system accepts
+    max_payload_mass: 50.0
+
+    # Minimum force required to consider the sensor valid
+    min_force: 0.1

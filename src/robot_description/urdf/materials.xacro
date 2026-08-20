@@ -1,0 +1,108 @@
+<?xml version="1.0" ?> 
+<robot name="robot" xmlns:xacro="http://www.ros.org/wiki/xacro" >
+
+<!-- Metallic -->
+<material name="silver">
+  <color rgba="0.70 0.70 0.70 1.0"/>
+</material>
+
+<material name="dark_silver">
+  <color rgba="0.45 0.45 0.45 1.0"/>
+</material>
+
+<material name="gold">
+  <color rgba="1.00 0.84 0.00 1.0"/>
+</material>
+
+<material name="bronze">
+  <color rgba="0.80 0.50 0.20 1.0"/>
+</material>
+
+  <material name="pure_white">
+    <color rgba="1.000 1.000 1.000 1.000"/>
+  </material>
+
+    <material name="electric_blue">
+    <color rgba="0.000 0.600 1.000 1.000"/>
+  </material>
+
+
+<!-- Basic Colors -->
+<material name="white">
+  <color rgba="1.0 1.0 1.0 1.0"/>
+</material>
+
+<material name="black">
+  <color rgba="0.05 0.05 0.05 1.0"/>
+</material>
+
+<material name="gray">
+  <color rgba="0.50 0.50 0.50 1.0"/>
+</material>
+
+<material name="red">
+  <color rgba="1.0 0.0 0.0 1.0"/>
+</material>
+
+<material name="green">
+  <color rgba="0.0 1.0 0.0 1.0"/>
+</material>
+
+<material name="blue">
+  <color rgba="0.0 0.0 1.0 1.0"/>
+</material>
+
+<material name="yellow">
+  <color rgba="1.0 1.0 0.0 1.0"/>
+</material>
+
+<material name="orange">
+  <color rgba="1.0 0.55 0.0 1.0"/>
+</material>
+
+<material name="purple">
+  <color rgba="0.60 0.20 0.80 1.0"/>
+</material>
+
+<material name="pink">
+  <color rgba="1.0 0.40 0.70 1.0"/>
+</material>
+
+<material name="cyan">
+  <color rgba="0.0 1.0 1.0 1.0"/>
+</material>
+
+<!-- Robot Colors -->
+<material name="navy">
+  <color rgba="0.00 0.20 0.50 1.0"/>
+</material>
+
+<material name="sky_blue">
+  <color rgba="0.40 0.70 1.00 1.0"/>
+</material>
+
+<material name="lime">
+  <color rgba="0.50 1.00 0.00 1.0"/>
+</material>
+
+<material name="olive">
+  <color rgba="0.50 0.50 0.00 1.0"/>
+</material>
+
+<material name="brown">
+  <color rgba="0.55 0.27 0.07 1.0"/>
+</material>
+
+<!-- Transparent -->
+<material name="glass">
+  <color rgba="0.70 0.90 1.00 0.30"/>
+</material>
+
+<material name="transparent_black">
+  <color rgba="0.0 0.0 0.0 0.40"/>
+</material>
+
+<material name="transparent_white">
+  <color rgba="1.0 1.0 1.0 0.40"/>
+</material>
+</robot>

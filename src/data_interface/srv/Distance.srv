@@ -1,0 +1,7 @@
+#request
+
+bool request_measurement
+---
+#response
+
+float32 distance
