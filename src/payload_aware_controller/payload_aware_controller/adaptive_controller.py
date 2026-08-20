@@ -15,43 +15,35 @@ class AdaptiveController(Node):
 
         super().__init__("adaptive_controller")
 
-        # ==========================================================
+        # ----------------------------------------------------------
         # Parameters
-        # ==========================================================
+        # ----------------------------------------------------------
+        self.declare_parameter("base_mass", 32.057665)
 
-        self.declare_parameter(
-            "base_mass",
-            32.057665
-        )
+        self.declare_parameter("reference_acceleration", 1.0)
+        self.declare_parameter("reference_braking_acceleration", 1.0)
 
-        self.declare_parameter(
-            "reference_acceleration",
-            1.0
-        )
+        self.declare_parameter("safe_stopping_distance", 0.50)
+        self.declare_parameter("max_angular_velocity", 1.0)
 
-        self.declare_parameter(
-            "reference_braking_acceleration",
-            1.0
-        )
+        # Velocity feedback gain.
+        # Units are approximately 1/s because error is m/s and
+        # feedback contribution is m/s^2.
+        self.declare_parameter("velocity_kp", 1.5)
 
-        self.declare_parameter(
-            "safe_stopping_distance",
-            0.50
-        )
+        # Deadband prevents small measurement noise from creating
+        # continuous command changes.
+        self.declare_parameter("velocity_deadband", 0.01)
 
-        self.declare_parameter(
-            "max_angular_velocity",
-            1.0
-        )
+        # Maximum adaptive acceleration requested from the command
+        # generator. Safety limits are still applied afterwards.
+        self.declare_parameter("max_adaptive_acceleration", 1.5)
 
-        # ==========================================================
+        # ----------------------------------------------------------
         # Read parameters
-        # ==========================================================
-
+        # ----------------------------------------------------------
         self.base_mass = float(
-            self.get_parameter(
-                "base_mass"
-            ).value
+            self.get_parameter("base_mass").value
         )
 
         self.reference_acceleration = float(
@@ -78,96 +70,81 @@ class AdaptiveController(Node):
             ).value
         )
 
-        # ==========================================================
-        # Initial mass
-        #
-        # Until payload sensor data arrives, use base mass only.
-        # ==========================================================
+        self.velocity_kp = float(
+            self.get_parameter("velocity_kp").value
+        )
 
+        self.velocity_deadband = float(
+            self.get_parameter(
+                "velocity_deadband"
+            ).value
+        )
+
+        self.max_adaptive_acceleration = float(
+            self.get_parameter(
+                "max_adaptive_acceleration"
+            ).value
+        )
+
+        # ----------------------------------------------------------
+        # Payload / mass state
+        # ----------------------------------------------------------
         self.measured_payload_mass = 0.0
-
         self.total_mass = self.base_mass
-
         self.payload_received = False
 
-        # ==========================================================
-        # Equivalent drive and braking force
-        #
-        # These represent the maximum force that the robot
-        # should use while adapting to payload.
-        # ==========================================================
-
+        # Equivalent force capability based on the original
+        # reference acceleration.
         self.drive_force = (
-            self.base_mass *
-            self.reference_acceleration
+            self.base_mass
+            * self.reference_acceleration
         )
 
         self.braking_force = (
-            self.base_mass *
-            self.reference_braking_acceleration
+            self.base_mass
+            * self.reference_braking_acceleration
         )
 
-        # ==========================================================
-        # Initial safe acceleration
-        # ==========================================================
-
         self.safe_acceleration = (
-            self.drive_force /
-            self.total_mass
+            self.drive_force
+            / self.total_mass
         )
 
         self.safe_braking_acceleration = (
-            self.braking_force /
-            self.total_mass
+            self.braking_force
+            / self.total_mass
         )
 
-        # ==========================================================
-        # Initial safe velocity
-        # ==========================================================
+        self.safe_velocity = self.calculate_safe_velocity()
 
-        self.safe_velocity = math.sqrt(
-            2.0 *
-            self.safe_braking_acceleration *
-            self.safe_stopping_distance
-        )
-
-        # ==========================================================
+        # ----------------------------------------------------------
         # Motion feedback
-        # ==========================================================
-
+        # ----------------------------------------------------------
         self.current_velocity = 0.0
         self.current_acceleration = 0.0
         self.current_yaw_rate = 0.0
-
         self.motion_received = False
 
-        # ==========================================================
+        # ----------------------------------------------------------
         # Requested command
-        # ==========================================================
-
+        # ----------------------------------------------------------
         self.target_linear_velocity = 0.0
         self.target_angular_velocity = 0.0
 
-        # ==========================================================
-        # Actual controller output
-        # ==========================================================
-
+        # ----------------------------------------------------------
+        # Controller output
+        # ----------------------------------------------------------
         self.output_linear_velocity = 0.0
         self.output_angular_velocity = 0.0
 
-        # ==========================================================
-        # Publishers
-        # ==========================================================
-
+        # ----------------------------------------------------------
+        # ROS interfaces
+        # ----------------------------------------------------------
         self.cmd_pub = self.create_publisher(
             Twist,
             "/cmd_vel",
             10
         )
-
-        # ==========================================================
-        # Subscribers
-        # ==========================================================
 
         self.cmd_sub = self.create_subscription(
             Twist,
@@ -190,10 +167,6 @@ class AdaptiveController(Node):
             10
         )
 
-        # ==========================================================
-        # Control loop
-        # ==========================================================
-
         self.control_period = 0.02
 
         self.timer = self.create_timer(
@@ -201,84 +174,58 @@ class AdaptiveController(Node):
             self.control_loop
         )
 
-        # ==========================================================
-        # Startup information
-        # ==========================================================
-
+        self.get_logger().info(
+            "========================================"
+        )
+        self.get_logger().info(
+            "Adaptive Controller V2 Started"
+        )
+        self.get_logger().info(
+            f"Base mass: {self.base_mass:.4f} kg"
+        )
+        self.get_logger().info(
+            f"Velocity Kp: {self.velocity_kp:.3f}"
+        )
+        self.get_logger().info(
+            "Using actual velocity feedback"
+        )
+        self.get_logger().info(
+            "Using payload-adaptive acceleration limits"
+        )
         self.get_logger().info(
             "========================================"
         )
 
-        self.get_logger().info(
-            "Adaptive Controller Started"
-        )
+    def calculate_safe_velocity(self):
 
-        self.get_logger().info(
-            f"Base mass        : "
-            f"{self.base_mass:.4f} kg"
+        return math.sqrt(
+            max(
+                0.0,
+                2.0
+                * self.safe_braking_acceleration
+                * self.safe_stopping_distance
+            )
         )
-
-        self.get_logger().info(
-            f"Drive force      : "
-            f"{self.drive_force:.4f} N"
-        )
-
-        self.get_logger().info(
-            f"Braking force    : "
-            f"{self.braking_force:.4f} N"
-        )
-
-        self.get_logger().info(
-            "Waiting for payload sensor..."
-        )
-
-        self.get_logger().info(
-            "========================================"
-        )
-
-    # ==============================================================
-    # Command callback
-    # ==============================================================
 
     def cmd_callback(self, msg):
 
-        self.target_linear_velocity = (
+        self.target_linear_velocity = float(
             msg.linear.x
         )
 
-        self.target_angular_velocity = (
+        self.target_angular_velocity = float(
             msg.angular.z
         )
 
-    # ==============================================================
-    # Motion-state callback
-    # ==============================================================
-
     def motion_callback(self, msg):
 
-        self.current_velocity = (
-            msg.velocity
-        )
-
-        self.current_acceleration = (
-            msg.acceleration
-        )
-
-        self.current_yaw_rate = (
-            msg.yaw_rate
-        )
+        self.current_velocity = float(msg.velocity)
+        self.current_acceleration = float(msg.acceleration)
+        self.current_yaw_rate = float(msg.yaw_rate)
 
         self.motion_received = True
 
-    # ==============================================================
-    # Payload-state callback
-    # ==============================================================
-
     def payload_callback(self, msg):
-
-        # ----------------------------------------------------------
-        # Ignore invalid sensor measurements
-        # ----------------------------------------------------------
 
         if not msg.valid:
             return
@@ -286,172 +233,128 @@ class AdaptiveController(Node):
         if msg.payload_mass < 0.0:
             return
 
-        if msg.total_mass <= self.base_mass:
+        if msg.total_mass < self.base_mass:
             total_mass = self.base_mass
         else:
-            total_mass = msg.total_mass
+            total_mass = float(msg.total_mass)
 
-        # ----------------------------------------------------------
-        # Store measured payload
-        # ----------------------------------------------------------
-
-        self.measured_payload_mass = (
+        self.measured_payload_mass = float(
             msg.payload_mass
         )
 
         self.total_mass = total_mass
-
         self.payload_received = True
 
         # ----------------------------------------------------------
-        # Recalculate acceleration limit
+        # Payload-aware safe acceleration
+        #
+        # The available force is kept fixed. Therefore a heavier
+        # robot receives a lower safe acceleration limit.
         # ----------------------------------------------------------
-
         self.safe_acceleration = (
-            self.drive_force /
-            self.total_mass
+            self.drive_force
+            / self.total_mass
         )
-
-        # ----------------------------------------------------------
-        # Recalculate braking limit
-        # ----------------------------------------------------------
 
         self.safe_braking_acceleration = (
-            self.braking_force /
-            self.total_mass
+            self.braking_force
+            / self.total_mass
         )
 
-        # ----------------------------------------------------------
-        # Recalculate safe velocity
-        # ----------------------------------------------------------
-
-        self.safe_velocity = math.sqrt(
-            2.0 *
-            self.safe_braking_acceleration *
-            self.safe_stopping_distance
-        )
-
-    # ==============================================================
-    # Adaptive control loop
-    # ==============================================================
+        self.safe_velocity = self.calculate_safe_velocity()
 
     def control_loop(self):
 
         dt = self.control_period
 
         # ----------------------------------------------------------
-        # Wait for motion feedback
+        # Wait for feedback
         # ----------------------------------------------------------
-
         if not self.motion_received:
-
-            cmd = Twist()
-
-            cmd.linear.x = 0.0
-            cmd.angular.z = 0.0
-
-            self.cmd_pub.publish(cmd)
-
+            self.publish_zero()
             return
-
-        # ----------------------------------------------------------
-        # Wait for valid payload measurement
-        # ----------------------------------------------------------
 
         if not self.payload_received:
-
-            cmd = Twist()
-
-            cmd.linear.x = 0.0
-            cmd.angular.z = 0.0
-
-            self.cmd_pub.publish(cmd)
-
+            self.publish_zero()
             return
 
         # ----------------------------------------------------------
-        # Limit requested velocity
+        # Limit target velocity according to payload
         # ----------------------------------------------------------
-
-        target_velocity = (
-            self.target_linear_velocity
+        target_velocity = max(
+            -self.safe_velocity,
+            min(
+                self.target_linear_velocity,
+                self.safe_velocity
+            )
         )
 
-        if target_velocity > self.safe_velocity:
-
-            target_velocity = self.safe_velocity
-
-        elif target_velocity < -self.safe_velocity:
-
-            target_velocity = -self.safe_velocity
-
         # ----------------------------------------------------------
-        # Calculate velocity error
+        # IMPORTANT V2 CHANGE:
+        #
+        # Feedback error is based on ACTUAL measured velocity,
+        # not on the controller's own previous command.
         # ----------------------------------------------------------
-
         velocity_error = (
-            target_velocity -
-            self.output_linear_velocity
+            target_velocity
+            - self.current_velocity
         )
 
         # ----------------------------------------------------------
-        # Acceleration limiting
+        # Adaptive feedback acceleration
+        #
+        # The measured payload changes the allowable acceleration
+        # envelope:
+        #
+        #     a_max = F_available / m_total
+        #
+        # The velocity controller then uses the ACTUAL measured
+        # velocity to determine how much acceleration is required.
         # ----------------------------------------------------------
+        if abs(velocity_error) <= self.velocity_deadband:
 
-        if velocity_error > 0.0:
-
-            max_velocity_change = (
-                self.safe_acceleration *
-                dt
-            )
-
-            self.output_linear_velocity += min(
-                velocity_error,
-                max_velocity_change
-            )
+            acceleration_command = 0.0
 
         else:
 
-            max_velocity_change = (
-                self.safe_braking_acceleration *
-                dt
+            feedback_acceleration = (
+                self.velocity_kp
+                * velocity_error
             )
 
-            self.output_linear_velocity += max(
-                velocity_error,
-                -max_velocity_change
+            acceleration_command = max(
+                -self.safe_braking_acceleration,
+                min(
+                    feedback_acceleration,
+                    self.safe_acceleration
+                )
             )
 
         # ----------------------------------------------------------
-        # Feedback safety check
+        # Additional absolute command-generation limit
+        # ----------------------------------------------------------
+        acceleration_command = max(
+            -self.max_adaptive_acceleration,
+            min(
+                acceleration_command,
+                self.max_adaptive_acceleration
+            )
+        )
+
+        # ----------------------------------------------------------
+        # Integrate acceleration into velocity command.
         #
-        # If measured velocity is above the safe velocity,
-        # force the controller to brake.
+        # This creates a smooth velocity command while the actual
+        # velocity feedback determines how aggressively the command
+        # is adapted.
         # ----------------------------------------------------------
-
-        if abs(self.current_velocity) > self.safe_velocity:
-
-            braking_change = (
-                self.safe_braking_acceleration *
-                dt
-            )
-
-            if self.current_velocity > 0.0:
-
-                self.output_linear_velocity -= (
-                    braking_change
-                )
-
-            else:
-
-                self.output_linear_velocity += (
-                    braking_change
-                )
+        self.output_linear_velocity += (
+            acceleration_command * dt
+        )
 
         # ----------------------------------------------------------
-        # Final velocity clamp
+        # Final target and safety clamp
         # ----------------------------------------------------------
-
         self.output_linear_velocity = max(
             -self.safe_velocity,
             min(
@@ -461,9 +364,36 @@ class AdaptiveController(Node):
         )
 
         # ----------------------------------------------------------
+        # If the actual robot is already beyond the safe velocity,
+        # force the command toward zero.
+        # ----------------------------------------------------------
+        if abs(self.current_velocity) > self.safe_velocity:
+
+            if self.current_velocity > 0.0:
+                self.output_linear_velocity = max(
+                    0.0,
+                    self.output_linear_velocity
+                    - self.safe_braking_acceleration * dt
+                )
+            else:
+                self.output_linear_velocity = min(
+                    0.0,
+                    self.output_linear_velocity
+                    + self.safe_braking_acceleration * dt
+                )
+
+        # ----------------------------------------------------------
+        # Prevent command from moving away from a zero target while
+        # the target is zero.
+        # ----------------------------------------------------------
+        if abs(target_velocity) < self.velocity_deadband:
+
+            if abs(self.current_velocity) < self.velocity_deadband:
+                self.output_linear_velocity = 0.0
+
+        # ----------------------------------------------------------
         # Angular velocity limiting
         # ----------------------------------------------------------
-
         self.output_angular_velocity = max(
             -self.max_angular_velocity,
             min(
@@ -473,37 +403,32 @@ class AdaptiveController(Node):
         )
 
         # ----------------------------------------------------------
-        # Publish command
+        # Publish
         # ----------------------------------------------------------
-
         cmd = Twist()
 
-        cmd.linear.x = (
-            self.output_linear_velocity
-        )
-
-        cmd.angular.z = (
-            self.output_angular_velocity
-        )
+        cmd.linear.x = self.output_linear_velocity
+        cmd.angular.z = self.output_angular_velocity
 
         self.cmd_pub.publish(cmd)
 
-    # ==============================================================
-    # Shutdown
-    # ==============================================================
+    def publish_zero(self):
+
+        cmd = Twist()
+
+        cmd.linear.x = 0.0
+        cmd.angular.z = 0.0
+
+        self.cmd_pub.publish(cmd)
 
     def destroy_node(self):
 
         self.get_logger().info(
-            "Adaptive Controller Stopped"
+            "Adaptive Controller V2 Stopped"
         )
 
         super().destroy_node()
 
-
-# ==============================================================
-# Main
-# ==============================================================
 
 def main(args=None):
 
@@ -512,18 +437,13 @@ def main(args=None):
     node = AdaptiveController()
 
     try:
-
         rclpy.spin(node)
-
     except KeyboardInterrupt:
-
         pass
 
     node.destroy_node()
-
     rclpy.shutdown()
 
 
 if __name__ == "__main__":
-
     main()
