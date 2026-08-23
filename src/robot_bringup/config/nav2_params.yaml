@@ -80,7 +80,7 @@ controller_server:
     goal_checker_plugins: ["general_goal_checker"] # "precise_goal_checker"
     controller_plugins: ["FollowPath"]
     use_realtime_priority: false
-    enable_stamped_cmd_vel: false
+    enable_stamped_cmd_vel: True
     use_sim_time: true
     # Progress checker parameters
     progress_checker:

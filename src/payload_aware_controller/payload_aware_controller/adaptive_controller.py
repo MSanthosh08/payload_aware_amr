@@ -5,7 +5,7 @@ import math
 import rclpy
 from rclpy.node import Node
 
-from geometry_msgs.msg import Twist
+from geometry_msgs.msg import TwistStamped
 from data_interface.msg import MotionState, PayloadState
 
 
@@ -141,13 +141,13 @@ class AdaptiveController(Node):
         # ROS interfaces
         # ----------------------------------------------------------
         self.cmd_pub = self.create_publisher(
-            Twist,
-            "/cmd_vel",
+            TwistStamped,
+            "diff_drive_controller/cmd_vel",
             10
         )
 
         self.cmd_sub = self.create_subscription(
-            Twist,
+            TwistStamped,
             "/cmd_vel_raw",
             self.cmd_callback,
             10
@@ -210,11 +210,11 @@ class AdaptiveController(Node):
     def cmd_callback(self, msg):
 
         self.target_linear_velocity = float(
-            msg.linear.x
+            msg.twist.linear.x
         )
 
         self.target_angular_velocity = float(
-            msg.angular.z
+            msg.twist.angular.z
         )
 
     def motion_callback(self, msg):
@@ -405,19 +405,23 @@ class AdaptiveController(Node):
         # ----------------------------------------------------------
         # Publish
         # ----------------------------------------------------------
-        cmd = Twist()
-
-        cmd.linear.x = self.output_linear_velocity
-        cmd.angular.z = self.output_angular_velocity
+        cmd = TwistStamped()
+        
+        cmd.header.stamp = self.get_clock().now().to_msg()
+        cmd.header.frame_id = "base_link"
+        cmd.twist.linear.x = self.output_linear_velocity
+        cmd.twist.angular.z = self.output_angular_velocity
 
         self.cmd_pub.publish(cmd)
 
     def publish_zero(self):
 
-        cmd = Twist()
+        cmd = TwistStamped()
 
-        cmd.linear.x = 0.0
-        cmd.angular.z = 0.0
+        cmd.header.stamp = self.get_clock().now().to_msg()
+        cmd.header.frame_id = "base_link"
+        cmd.twist.linear.x = 0.0
+        cmd.twist.angular.z = 0.0
 
         self.cmd_pub.publish(cmd)
 

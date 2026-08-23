@@ -86,21 +86,6 @@ def generate_launch_description():
         name='adaptive_controller',
         output='screen'
     )
-    # =========================================================
-    # cmd_vel adapter
-    # =========================================================
-
-    cmd_vel_adapter = Node(
-        package="payload_aware_controller",
-        executable="cmd_vel_adapter",
-        name="cmd_vel_adapter",
-        output="screen",
-        parameters=[
-            {
-                "use_sim_time": True,
-            }
-        ],
-    )
 
     # =========================================================
     # Validation logger
@@ -133,9 +118,6 @@ def generate_launch_description():
 
         # Adaptive control
         adaptive_controller,
-
-        #cmd_vel_adapter
-        cmd_vel_adapter,
 
         # Experiment logger
         #validation_logger,
