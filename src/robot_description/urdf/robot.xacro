@@ -46,14 +46,14 @@
   <visual>
     <origin xyz="0 0 0"/>
     <geometry>
-      <box size="0.40 0.35 0.02"/>
+      <box size="0.30 0.25 0.02"/>
     </geometry>
       <material name="blue"/>
   </visual>
   <collision>
       <origin xyz="0 0 0"/>
       <geometry>
-        <box size="0.40 0.35 0.02"/>
+        <box size="0.30 0.25 0.02"/>
       </geometry>
 
   </collision>
@@ -78,7 +78,7 @@
   <visual>
     <origin xyz="0 0 0"/>
     <geometry>
-      <box size="0.25 0.25 0.10"/>
+      <box size="0.20 0.15 0.10"/>
     </geometry>
 
     <material name="green"/>
@@ -87,7 +87,7 @@
   <collision>
     <origin xyz="0 0 0"/>
     <geometry>
-      <box size="0.25 0.25 0.10"/>
+      <box size="0.20 0.15 0.10"/>
     </geometry>
   </collision>
 
