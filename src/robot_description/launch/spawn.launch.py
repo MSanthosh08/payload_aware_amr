@@ -1,21 +1,20 @@
 import os
 
+from ament_index_python.packages import get_package_share_directory
+
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, Command
 from launch_ros.actions import Node
-from ament_index_python.packages import get_package_share_directory
 
 
 def generate_launch_description():
 
     package_name = "robot_description"
 
-    pkg_robot_description = get_package_share_directory(
-        package_name
-    )
+    pkg_robot_description = get_package_share_directory(package_name)
 
     # =========================================================
     # Launch Arguments
@@ -23,7 +22,7 @@ def generate_launch_description():
 
     rviz_arg = DeclareLaunchArgument(
         "rviz",
-        default_value="true",
+        default_value="false",
         description="Launch RViz"
     )
 
@@ -45,10 +44,6 @@ def generate_launch_description():
         description="Robot Xacro file"
     )
 
-    # ---------------------------------------------------------
-    # Payload mass
-    # ---------------------------------------------------------
-
     payload_mass_arg = DeclareLaunchArgument(
         "payload_mass",
         default_value="5.0",
@@ -66,7 +61,7 @@ def generate_launch_description():
     payload_mass = LaunchConfiguration("payload_mass")
 
     # =========================================================
-    # Xacro File
+    # Robot Xacro
     # =========================================================
 
     xacro_file = PathJoinSubstitution([
@@ -76,7 +71,7 @@ def generate_launch_description():
     ])
 
     # =========================================================
-    # Gazebo
+    # Gazebo Sim
     # =========================================================
 
     gazebo = IncludeLaunchDescription(
@@ -151,7 +146,37 @@ def generate_launch_description():
     )
 
     # =========================================================
-    # Gazebo Bridge
+    # Joint State Broadcaster
+    # =========================================================
+
+    joint_state_broadcaster_spawner = Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=[
+            "joint_state_broadcaster",
+            "--controller-manager",
+            "/controller_manager"
+        ],
+        output="screen"
+    )
+
+    # =========================================================
+    # Differential Drive Controller
+    # =========================================================
+
+    diff_drive_controller_spawner = Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=[
+            "diff_drive_controller",
+            "--controller-manager",
+            "/controller_manager"
+        ],
+        output="screen"
+    )
+
+    # =========================================================
+    # Gazebo ↔ ROS 2 Bridge
     # =========================================================
 
     bridge_config = os.path.join(
@@ -192,9 +217,7 @@ def generate_launch_description():
             )
         ],
 
-        condition=IfCondition(
-            rviz_enabled
-        ),
+        condition=IfCondition(rviz_enabled),
 
         parameters=[
             {
@@ -216,16 +239,20 @@ def generate_launch_description():
         model_arg,
         payload_mass_arg,
 
-        # Simulation
+        # Gazebo
         gazebo,
 
         # Robot
         robot_state_publisher,
         spawn_robot,
 
+        # Controllers
+        joint_state_broadcaster_spawner,
+        diff_drive_controller_spawner,
+
         # ROS-Gazebo bridge
         gz_bridge,
 
-        # Visualization
+        # RViz
         rviz,
     ])

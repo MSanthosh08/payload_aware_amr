@@ -1,0 +1,32 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 50
+    #use_sim_time: true
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+
+
+diff_drive_controller:
+  ros__parameters:
+
+    left_wheel_names:
+      - joint_left
+
+    right_wheel_names:
+      - joint_right
+
+    wheel_separation: 0.20
+    wheel_radius: 0.05
+
+    publish_rate: 50.0
+
+    base_frame_id: base_link
+    odom_frame_id: odom
+    use_stamped_vel: false
+
+    enable_odom_tf: true
+
+    cmd_vel_timeout: 0.5

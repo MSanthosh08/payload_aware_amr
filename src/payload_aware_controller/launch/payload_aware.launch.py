@@ -28,6 +28,9 @@ def generate_launch_description():
     robot_description_dir = get_package_share_directory(
         'robot_description'
     )
+    robot_bringup_dir = get_package_share_directory(
+        'robot_bringup'
+    )
 
     # =========================================================
     # Start Gazebo + Robot + RViz + Bridges
@@ -38,9 +41,9 @@ def generate_launch_description():
     spawn_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(
-                robot_description_dir,
+                robot_bringup_dir,
                 'launch',
-                'spawn.launch.py'
+                'simulation.launch.py'
             )
         ),
         launch_arguments={
@@ -67,7 +70,10 @@ def generate_launch_description():
         package='payload_aware_controller',
         executable='state_estimator',
         name='state_estimator',
-        output='screen'
+        output='screen',
+        remappings=[
+            ('/odom', '/diff_drive_controller/odom'),
+        ],
     )
 
     # =========================================================
@@ -79,6 +85,21 @@ def generate_launch_description():
         executable='adaptive_controller',
         name='adaptive_controller',
         output='screen'
+    )
+    # =========================================================
+    # cmd_vel adapter
+    # =========================================================
+
+    cmd_vel_adapter = Node(
+        package="payload_aware_controller",
+        executable="cmd_vel_adapter",
+        name="cmd_vel_adapter",
+        output="screen",
+        parameters=[
+            {
+                "use_sim_time": True,
+            }
+        ],
     )
 
     # =========================================================
@@ -113,6 +134,9 @@ def generate_launch_description():
         # Adaptive control
         adaptive_controller,
 
+        #cmd_vel_adapter
+        cmd_vel_adapter,
+
         # Experiment logger
-        validation_logger,
+        #validation_logger,
     ])

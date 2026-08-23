@@ -51,6 +51,7 @@ setup(
             'wheel_state_estimator = payload_aware_controller.wheel_state_estimator:main',
             'payload_sensor = payload_aware_controller.payload_sensor:main',
             'validation_logger = payload_aware_controller.validation_logger:main',
+            'cmd_vel_adapter = payload_aware_controller.cmd_vel_adapter:main',
         ],
     },
 )

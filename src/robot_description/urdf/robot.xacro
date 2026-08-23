@@ -8,7 +8,7 @@
 <xacro:include filename="$(find robot_description)/urdf/robot.gazebo" />
 <xacro:include filename="$(find robot_description)/urdf/lidar.xacro" />
 <xacro:include filename="$(find robot_description)/urdf/payload_sensor.xacro" />
-
+<xacro:include filename="$(find robot_description)/urdf/ros2_control.xacro" />
 <link name="base_link">
   <inertial>
     <origin xyz="-0.0039194001876176445 0.0 0.034753961684261675" rpy="0 0 0"/>
