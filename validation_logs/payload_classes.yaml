@@ -1,0 +1,15 @@
+payloads:
+  - name: no_payload
+    mass: 0.0
+
+  - name: payload_5kg
+    mass: 5.0
+
+  - name: payload_10kg
+    mass: 10.0
+
+  - name: payload_15kg
+    mass: 15.0
+
+  - name: payload_20kg
+    mass: 20.0

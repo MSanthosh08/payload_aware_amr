@@ -2,12 +2,15 @@
 
 import csv
 import os
+import math
 from datetime import datetime
 
 import rclpy
 from rclpy.node import Node
 
 from geometry_msgs.msg import Twist
+from nav_msgs.msg import Odometry
+
 from data_interface.msg import PayloadState
 from data_interface.msg import MotionState
 
@@ -19,7 +22,7 @@ class ValidationLogger(Node):
         super().__init__('validation_logger')
 
         # ----------------------------------------------------------
-        # Latest sensor values
+        # Latest payload values
         # ----------------------------------------------------------
 
         self.payload_force = 0.0
@@ -27,12 +30,28 @@ class ValidationLogger(Node):
         self.total_mass = 0.0
         self.payload_valid = False
 
+        # ----------------------------------------------------------
+        # Latest motion values
+        # ----------------------------------------------------------
+
         self.velocity = 0.0
         self.acceleration = 0.0
         self.yaw_rate = 0.0
 
+        # ----------------------------------------------------------
+        # Latest command values
+        # ----------------------------------------------------------
+
         self.cmd_velocity = 0.0
         self.cmd_angular = 0.0
+
+        # ----------------------------------------------------------
+        # Latest odometry values
+        # ----------------------------------------------------------
+
+        self.odom_x = 0.0
+        self.odom_y = 0.0
+        self.odom_yaw = 0.0
 
         # ----------------------------------------------------------
         # CSV directory
@@ -80,13 +99,16 @@ class ValidationLogger(Node):
             'acceleration',
             'yaw_rate',
             'cmd_velocity',
-            'cmd_angular'
+            'cmd_angular',
+            'odom_x',
+            'odom_y',
+            'odom_yaw'
         ])
 
         self.csv_file.flush()
 
         # ----------------------------------------------------------
-        # Subscribers
+        # Payload subscription
         # ----------------------------------------------------------
 
         self.payload_sub = self.create_subscription(
@@ -96,6 +118,10 @@ class ValidationLogger(Node):
             10
         )
 
+        # ----------------------------------------------------------
+        # Motion subscription
+        # ----------------------------------------------------------
+
         self.motion_sub = self.create_subscription(
             MotionState,
             '/motion_state',
@@ -103,10 +129,25 @@ class ValidationLogger(Node):
             10
         )
 
+        # ----------------------------------------------------------
+        # Command subscription
+        # ----------------------------------------------------------
+
         self.cmd_sub = self.create_subscription(
             Twist,
             '/cmd_vel',
             self.cmd_callback,
+            10
+        )
+
+        # ----------------------------------------------------------
+        # Odometry subscription
+        # ----------------------------------------------------------
+
+        self.odom_sub = self.create_subscription(
+            Odometry,
+            '/diff_drive_controller/odom',
+            self.odom_callback,
             10
         )
 
@@ -140,6 +181,10 @@ class ValidationLogger(Node):
 
         self.get_logger().info(
             f'CSV file: {self.csv_path}'
+        )
+
+        self.get_logger().info(
+            'Odometry logging enabled'
         )
 
         self.get_logger().info(
@@ -177,6 +222,31 @@ class ValidationLogger(Node):
         self.cmd_angular = msg.angular.z
 
     # ==============================================================
+    # Odometry callback
+    # ==============================================================
+
+    def odom_callback(self, msg):
+
+        # Position
+        self.odom_x = msg.pose.pose.position.x
+        self.odom_y = msg.pose.pose.position.y
+
+        # Quaternion
+        qx = msg.pose.pose.orientation.x
+        qy = msg.pose.pose.orientation.y
+        qz = msg.pose.pose.orientation.z
+        qw = msg.pose.pose.orientation.w
+
+        # Quaternion -> yaw
+        siny_cosp = 2.0 * (qw * qz + qx * qy)
+        cosy_cosp = 1.0 - 2.0 * (qy * qy + qz * qz)
+
+        self.odom_yaw = math.atan2(
+            siny_cosp,
+            cosy_cosp
+        )
+
+    # ==============================================================
     # Log data
     # ==============================================================
 
@@ -197,7 +267,10 @@ class ValidationLogger(Node):
             f'{self.acceleration:.6f}',
             f'{self.yaw_rate:.6f}',
             f'{self.cmd_velocity:.6f}',
-            f'{self.cmd_angular:.6f}'
+            f'{self.cmd_angular:.6f}',
+            f'{self.odom_x:.6f}',
+            f'{self.odom_y:.6f}',
+            f'{self.odom_yaw:.6f}'
         ])
 
         self.csv_file.flush()
@@ -262,10 +335,29 @@ class ValidationLogger(Node):
             f'{self.cmd_angular:.3f} rad/s'
         )
 
+        print('------------------------------------------------------------')
+
+        print(
+            f'Odometry X          : '
+            f'{self.odom_x:.3f} m'
+        )
+
+        print(
+            f'Odometry Y          : '
+            f'{self.odom_y:.3f} m'
+        )
+
+        print(
+            f'Odometry Yaw        : '
+            f'{self.odom_yaw:.3f} rad'
+        )
+
         print('============================================================')
+
         print(
             f'Logging to: {self.csv_path}'
         )
+
         print('============================================================')
 
     # ==============================================================

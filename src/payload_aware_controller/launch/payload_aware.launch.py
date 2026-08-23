@@ -120,5 +120,5 @@ def generate_launch_description():
         adaptive_controller,
 
         # Experiment logger
-        #validation_logger,
+        validation_logger,
     ])
