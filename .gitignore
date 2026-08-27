@@ -31,6 +31,6 @@ Thumbs.db
 *~
 
 #pkg
-src/gesture_robot
-src/obstacle_avoidance
+src/gesture_robot/
+src/obstacle_avoidance/
 
