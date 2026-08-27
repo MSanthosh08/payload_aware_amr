@@ -29,3 +29,8 @@ Thumbs.db
 *.tmp
 *.swp
 *~
+
+#pkg
+src/gesture_robot
+src/obstacle_avoidance
+
