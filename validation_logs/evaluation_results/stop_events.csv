@@ -1,0 +1,8 @@
+file,stop_event,stop_request_time_s,initial_speed_mps,settled,settle_time_s,stopping_distance_m
+validation_0kg.csv,1,42.3,0.306558,True,1.5,0.12745183323364717
+validation_10kg.csv,1,47.4,0.294897,True,1.3999999999999986,0.10888569876821563
+validation_15kg.csv,1,30.2,0.00121,True,0.0,0.0
+validation_15kg.csv,2,40.4,0.308347,True,1.5,0.12368698533025402
+validation_20kg.csv,1,28.9,0.001065,True,11.800000000000004,4.343994589280623
+validation_20kg.csv,2,39.3,0.303357,True,1.4000000000000057,0.11275739946317209
+validation_5kg.csv,1,45.6,0.30681,True,1.3999999999999986,0.11732155876022876

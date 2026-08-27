@@ -8,7 +8,7 @@ from datetime import datetime
 import rclpy
 from rclpy.node import Node
 
-from geometry_msgs.msg import Twist
+from geometry_msgs.msg import TwistStamped
 from nav_msgs.msg import Odometry
 
 from data_interface.msg import PayloadState
@@ -42,6 +42,8 @@ class ValidationLogger(Node):
         # Latest command values
         # ----------------------------------------------------------
 
+        self.reference_velocity = 0.0
+        self.reference_angular = 0.0
         self.cmd_velocity = 0.0
         self.cmd_angular = 0.0
 
@@ -98,6 +100,8 @@ class ValidationLogger(Node):
             'velocity',
             'acceleration',
             'yaw_rate',
+            'reference_velocity',
+            'reference_angular',
             'cmd_velocity',
             'cmd_angular',
             'odom_x',
@@ -133,12 +137,17 @@ class ValidationLogger(Node):
         # Command subscription
         # ----------------------------------------------------------
 
-        self.cmd_sub = self.create_subscription(
-            Twist,
-            '/cmd_vel',
-            self.cmd_callback,
-            10
-        )
+        self.reference_cmd_sub = self.create_subscription(
+        TwistStamped,
+        '/cmd_vel_raw',
+        self.reference_cmd_callback,
+        10 )
+
+        self.controller_cmd_sub = self.create_subscription(
+        TwistStamped,
+        '/diff_drive_controller/cmd_vel',
+        self.controller_cmd_callback,
+        10 )
 
         # ----------------------------------------------------------
         # Odometry subscription
@@ -170,26 +179,11 @@ class ValidationLogger(Node):
             1.0,
             self.display_status
         )
-
-        self.get_logger().info(
-            '========================================'
-        )
-
-        self.get_logger().info(
-            'Payload Validation Logger Started'
-        )
-
-        self.get_logger().info(
-            f'CSV file: {self.csv_path}'
-        )
-
-        self.get_logger().info(
-            'Odometry logging enabled'
-        )
-
-        self.get_logger().info(
-            '========================================'
-        )
+        self.get_logger().info('========================================')
+        self.get_logger().info('Payload Validation Logger Started')
+        self.get_logger().info(f'CSV file: {self.csv_path}')
+        self.get_logger().info('Odometry logging enabled')
+        self.get_logger().info('========================================')
 
     # ==============================================================
     # Payload callback
@@ -216,10 +210,13 @@ class ValidationLogger(Node):
     # Command callback
     # ==============================================================
 
-    def cmd_callback(self, msg):
+    def reference_cmd_callback(self, msg):
+        self.reference_velocity = msg.twist.linear.x
+        self.reference_angular = msg.twist.angular.z
 
-        self.cmd_velocity = msg.linear.x
-        self.cmd_angular = msg.angular.z
+    def controller_cmd_callback(self, msg):
+        self.cmd_velocity = msg.twist.linear.x
+        self.cmd_angular = msg.twist.angular.z
 
     # ==============================================================
     # Odometry callback
@@ -266,6 +263,8 @@ class ValidationLogger(Node):
             f'{self.velocity:.6f}',
             f'{self.acceleration:.6f}',
             f'{self.yaw_rate:.6f}',
+            f'{self.reference_velocity:.6f}',
+            f'{self.reference_angular:.6f}',
             f'{self.cmd_velocity:.6f}',
             f'{self.cmd_angular:.6f}',
             f'{self.odom_x:.6f}',
